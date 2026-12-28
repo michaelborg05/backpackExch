@@ -106,16 +106,19 @@ def build_plan(trig: Trigger, f: Features, book, cfg: IntradayConfig,
     lv = [(p, k) for p, k in lv if (p - entry) * s >= min_d + cfg.target_buffer_atr * atr]
     if trig.target_override is not None:      # range fade: nothing beyond the opposite edge
         lv = [(p, k) for p, k in lv if (p - trig.target_override) * s <= 1e-12]
+    tbuf = cfg.target_buffer_atr * atr
+    if cfg.target_skip_below_rr > 0:          # choose the R:R first, then the first level that delivers it
+        lv = [(p, k) for p, k in lv if (p - s * tbuf - entry) * s / dist >= cfg.target_skip_below_rr]
     if not lv:
         return None, "no_target"
-    tbuf = cfg.target_buffer_atr * atr
     tp1_p, tp1_k = lv[0]
     tp1 = tp1_p - s * tbuf
     tp2 = tp2_k = None
-    for p, k in lv[1:]:
-        if (p - tp1_p) * s >= min_d:
-            tp2, tp2_k = p - s * tbuf, k
-            break
+    if not cfg.single_target:
+        for p, k in lv[1:]:
+            if (p - tp1_p) * s >= min_d:
+                tp2, tp2_k = p - s * tbuf, k
+                break
 
     rr1 = (tp1 - entry) * s / dist
     if tp2 is not None:

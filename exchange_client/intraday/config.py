@@ -50,6 +50,8 @@ class IntradayConfig:
     max_stop_atr: float = 2.5
     target_buffer_atr: float = 0.1
     min_target_dist_atr: float = 0.5     # a level closer than this isn't a target
+    target_skip_below_rr: float = 0.0    # >0: skip levels nearer than this many R (pick R:R first, then the level)
+    single_target: bool = False          # one TP for the whole position (no TP1 partial / breakeven)
     min_rr_tp1: float = 1.0
     min_rr_blended: float = 2.0
     min_rr_after_fill: float = 1.5       # blended, recomputed from the real fill
